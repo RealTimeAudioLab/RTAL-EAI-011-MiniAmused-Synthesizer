@@ -1,41 +1,27 @@
-# RTAL MiniAmused v1.3.1 FINAL
+# RTAL MiniAmused v1.3.1 — Hardware-specific source candidate
 
-**Status:** Releasekandidat auf Basis der vom Anwender bestätigten Hardware-Version v1.3.1 J. Gegenüber J sind keine Klang-, Sequenzer-, MIDI- oder UI-Funktionen geändert; ausschließlich Versionsstrings, ein veralteter Kommentar und Release-Dateien wurden angepasst. Ein neuer Hardwaretest der FINAL-Kennung und ein vollständiger Arduino-Build konnten hier nicht durchgeführt werden.
+The embedded firmware identifies itself as **`v1.3.1 FINAL`**, which is the historical source-tree label. **Independent compilation and hardware validation of this exact v1.3.1 build are not documented.** Do not interpret that label as verified release readiness.
 
-## Neu seit v1.2.7
+## Functional scope
 
-- Monophoner 16-Step-Sequenzer mit Variationen A/B und Wiedergabe A, B, AB, AABB.
-- Individuelle Sequenzlängen (1 bis 16); pro Step Note, Velocity, Gate, REST, TIE, SLIDE, ACCENT.
-- Tempo, Rate, Swing, MIDI-Clock-Synchronisierung, Keyboard-Transposition, Variation COPY A→B.
-- Touch-Oberfläche mit 8 × 2 Steps, Step-Detailansicht, STEP REC und LIVE REC.
-- Erweiterte Preset-Speicherung (V3), einschließlich beider Variationen; alte V1/V2-Dateien sind mit dem neuen Gerät ladbar.
-- Verbesserte Statusanzeige im Preset-Browser: `SAVING...`, `SAVE OK` und `READY`; Fehler bleiben sichtbar.
-- Überarbeitete Step-Matrix, ARP/SEQ-Tabs, geglättete externe BPM-Anzeige und Startbild v1.3.1.
+The earlier **v1.3.0 FINAL** is the hardware-confirmed reference for the 16-step A/B sequencer, Markov ARP, ladder filter and MIDI/SD features. The v1.3.1 modification specifically adds an active hardware reset of the NV3041A display at startup; other functional subsystems were intended to remain unchanged, but independent equivalence testing is not recorded here.
 
-## Hardware / Toolchain
+## Hardware modification — REQUIRED for enabled reset
 
-- ESP32-S3 / Guition JC4827W543, Touch-TFT 480×272, GT911.
-- Bewährtes Projekt-Setup verwenden: Arduino IDE 2.3.10, ESP32 Core 3.3.11, LVGL 8.4.0.
-- `.ino` und Ordner heißen beide exakt `RTAL_MINIAMUSED_1_3_0_FINAL`.
+1. Remove **R25** on the compatible JC4827W543 hardware revision.
+2. Wire **GPIO5 → 220 Ω series resistor → LCD RSTI (R10/C35 node)**.
+3. Reset is **open-drain**: LOW for 50 ms then released for 150 ms before display initialization; it is **not driven push-pull HIGH**.
+4. GPIO5 is now committed to LCD reset and therefore **cannot be used for the proposed MAIN ↔ ESP32 #3 RX UART** without changing the pin assignment.
 
-## Sicherheit der SD-Bank
+The code enables `RTAL_LCD_HW_RESET_ENABLE` in `PINS_JC4827W543.h`. See [`docs/technical/MINIAMUSED_V1_3_1_DISPLAY_RESET.md`](../../docs/technical/MINIAMUSED_V1_3_1_DISPLAY_RESET.md).
 
-Vor der ersten V3-Speicherung vollständige Sicherung von `/RTAL_MINIAMUSED/presets/` anlegen. Die neue Firmware liest alte V1/V2-Presets, die ältere v1.2.7-Firmware kann jedoch die neuen V3-Dateien nicht wieder einlesen. Vorhandene Presets deshalb nicht ohne Backup überschreiben.
+## Build and verification
 
-## Übernahme / abschließender Kurztest
+- Open `RTAL_MINIAMUSED_1_3_1_FINAL.ino` from this same-named directory.
+- Match **actual board Flash/PSRAM and partition settings**; another project's 4-MB board test is not evidence that all MiniAmused boards have 4 MB Flash.
+- Use the established compatible Arduino-ESP32, Arduino_GFX, LVGL 8.4.0 and MIDI toolchain settings.
+- Verify reset, GUI, audio, MIDI, ARP/SEQ and V3 preset SAVE/LOAD on the modified board.
 
-1. Sketch mit denselben Board-/LVGL-Einstellungen wie v1.3.1 J kompilieren und flashen.
-2. Startbild und serielle Kennung `v1.3.1 FINAL` prüfen.
-3. ARP-/SEQ-Bedienung, interne und externe Clock testen.
-4. Beide Sequenzvariationen verändern, Preset speichern, erneut laden und vergleichen.
-5. Ein vorhandenes V2-Preset laden; danach mit Backup ein neues V3-Preset anlegen.
-6. `SAVE OK` nach Wartezeit auf `READY` sowie erneute Bestätigung bei zweitem SAVE kontrollieren.
+**SD note:** Back up `/RTAL_MINIAMUSED/presets/` before saving. Older V1/V2 patches can be loaded; V3 saves are not backward compatible with v1.2.7.
 
-## Bezug zur Hardwarefreigabe
-
-Der Nutzer hat v1.3.1 J mit „funktioniert“ bestätigt. Da der Programmcode für Audio, Engine, MIDI, Presets und UI gegenüber J unverändert übernommen wurde, ist FINAL eine Release-Umbenennung dieses bestätigten Entwicklungsstandes, nicht eine neue Funktionsversion.
-
-### NV3041A Display-Reset (V1.3.1)
-GPIO5 wird über einen 220-Ω-Serienwiderstand mit RSTI (R10/C35) verbunden; R25 wurde zur Freigabe des Pins entfernt. Vor der Displayinitialisierung wird RSTI für 50 ms aktiv LOW gezogen und anschließend 150 ms über den vorhandenen Pull-up freigegeben. Kein GPIO-Push-Pull-HIGH. Diese Modifikation ist hardwareseitig erforderlich.
-
-Hinweis: Die frühere V1.3.0 bleibt als Referenz erhalten; V1.3.1 ist noch nicht auf Hardware validiert.
+[Repository homepage](../../README.md) · [Firmware index](../README.md) · [Release notes](RELEASE_NOTES_DE.md)

@@ -1,16 +1,23 @@
-# Release Notes – RTAL MiniAmused v1.3.1 FINAL
+# Release Notes – RTAL MiniAmused v1.3.1 (Hardware-Reset-Quellstand)
 
-RTAL MiniAmused v1.3.1 führt einen integrierten zweifachen 16-Step-Sequenzer mit Touch-Editor, MIDI STEP/LIVE Recording, Variationsmodi, Swing und MIDI-Clock-Synchronisierung ein. Sequenzen A/B werden zusammen mit dem Synthesizer-Klang in Presets im V3-Format gespeichert. Frühere V1/V2-Presets bleiben unter v1.3.1 ladbar.
+**Status: Hardware-spezifischer Releasekandidat; ein Compile und Hardwaretest dieses exakten Standes sind nicht durch die Repository-Dateien belegt.** Die Quelldateien tragen zwar die historische Versionskennung `v1.3.1 FINAL`, daraus folgt keine unabhängige Freigabe.
 
-Der Release bewahrt die bewährte Synthesizer-Architektur aus v1.2.7 und enthält Verbesserungen der Performance-GUI, stabilere BPM-Anzeige sowie korrigierte Preset-Statusmeldungen. Der integrierte Splash-Screen trägt v1.3.1.
+## Funktionsbasis: v1.3.0 FINAL
 
-**Achtung:** Preset-Dateien vor dem Überschreiben sichern; ältere v1.2.7-Firmware kann V3-Presets nicht laden.
+Der A/B-16-Step-Sequenzer, der Touch-Step-Editor, STEP/LIVE REC, SWING, MIDI Clock, die Markov-ARP-Funktionen und das Preset-V3-Format wurden **mit v1.3.0** eingeführt. MiniAmused bleibt beim bewährten 48-kHz-Synthesizer mit nichtlinearem Ladder-Filter und Stereo-Delay.
 
-## V1.3.1 FINAL – NV3041A Hardware-Reset
+## Änderung in v1.3.1: NV3041A Hardware-Reset
 
-- GPIO5 als Open-Drain-Ausgang: 50 ms LOW, anschließend 150 ms Freigabe vor `sGfx->begin()`.
-- Erfordert Hardwareumbau: GPIO5 über 220 Ω an RSTI (Knoten R10/C35); R25 entfernt; bestehende RC-Schaltung bleibt erhalten.
-- Serielle Diagnose mit Präfix `[LCD RESET]`.
-- Audio, MIDI, Sequencer, Presets, Touch und Display-Flush unverändert.
-- Achtung: Flashgröße und Partitionsschema müssen zur realen Platine passen (getestete SYNTECH-Platine: 4 MB).
-- **Status:** Quellcodeänderung erstellt; Build und Hardwaretest dieser MiniAmused-Version stehen noch aus.
+- GPIO5 als **Open-Drain-Ausgang**: 50 ms LOW, anschließend 150 ms freigegeben, bevor `sGfx->begin()` aufgerufen wird.
+- Erforderlicher Hardwareumbau: **GPIO5 → 220 Ω → RSTI (R10/C35)**, **R25 entfernen**.
+- Diagnose am seriellen Port: Präfix `[LCD RESET]`.
+- **GPIO5 ist damit nicht mehr frei für die ursprünglich geplante UART-Verbindung von MAIN zu ESP32 #3 in MiniAmused v2.0.** Vorher eine alternative RX-Leitung planen.
+- Kein allgemeiner Plug-and-play-Build für unveränderte Platinen.
+
+## SD-Kompatibilität
+
+128 mögliche Slots 000–127; separat ausgelieferte Bibliothek: **127 V2-Factory-Presets**, Slots 000–126. Diese bleiben mit v1.3.x lesbar. Neue Speichervorgänge erzeugen V3 und sind für v1.2.7 nicht rückwärtslesbar. Vorher sichern.
+
+## Prüfstatus
+
+Die bisher belegte Hardware-Referenz ist **v1.3.0 FINAL**. Für den hier enthaltenen v1.3.1-Quellstand liegt im Repository kein eigenständiger Nachweis zu erfolgreicher Kompilierung, Flashen und Betrieb auf umgebauter MiniAmused-Hardware. Eine Release-Asset-URL ist nicht belegt.

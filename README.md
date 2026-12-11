@@ -4,19 +4,37 @@
 
 **MONO / DUAL SYNTHESIS · 3 OSCILLATORS PER VOICE · 4-POLE LADDER FILTER · MARKOV ARP · 16-STEP SEQUENCER · STEREO DELAY**
 
-![Release](https://img.shields.io/badge/Release-v1.3.0%20FINAL-16a085?style=for-the-badge)
+![Release](https://img.shields.io/badge/Source-v1.3.1%20RC--HW%20MOD-16a085?style=for-the-badge)
 ![Platform](https://img.shields.io/badge/Platform-ESP32--S3-253858?style=for-the-badge)
 ![Interface](https://img.shields.io/badge/Interface-4.3%22%20Touch-5c4db1?style=for-the-badge)
 ![Audio](https://img.shields.io/badge/Audio-48%20kHz-1677a4?style=for-the-badge)
 
-**RTAL-EAI-011 · RealTimeAudioLab · v1.3.1 FINAL**
+**RTAL-EAI-011 · RealTimeAudioLab · v1.3.0 FINAL (hardware-confirmed baseline) · v1.3.1 (hardware-reset source candidate)**
 
-<img src="images/MiniAmused_MAIN.PNG" alt="RTAL MiniAmused synthesizer and touchscreen" width="850">
-<img src="images/MiniAmused_CASE.jpg" alt="RTAL MiniAmused synthesizer and touchscreen" width="850">
+<div align="center">
+  <img src="images/MiniAmused_MAIN.PNG" alt="MiniAmused splash and product presentation" width="85%"><br>
+  <img src="images/MiniAmused_CASE.jpg" alt="RTAL MiniAmused in the light-colored enclosure" width="58%">
+</div>
 
 *An independent hardware instrument inspired by the immediacy of classic subtractive synthesis — with modern embedded DSP, expressive performance controls and a graphical touch interface.*
 
-</div>
+---
+
+## Firmware release status and important hardware requirement
+
+**Stable reference:** v1.3.0 FINAL is the previously hardware-confirmed baseline. **Repository source:** `firmware/RTAL_MINIAMUSED_1_3_1_FINAL/` is labeled v1.3.1 FINAL internally, but its hardware test/build confirmation is **not established by the archived documentation**. It is presented here as a **source candidate requiring validation**, not a proven plug-and-play update.
+
+**v1.3.1 requires a modified JC4827W543 board.** Its NV3041A display reset uses **GPIO5** in open-drain mode through a **220 Ω series resistor** connected to **LCD RSTI at R10/C35**, with **R25 removed**. Reset asserts LOW for 50 ms, then releases for 150 ms. **Do not flash the enabled GPIO5-reset build onto an unmodified board without checking the hardware revision.** See the [reset wiring note](docs/technical/MINIAMUSED_V1_3_1_DISPLAY_RESET.md). GPIO5 is **not free for the proposed v2.0 FX UART** while this reset function is enabled; a new pin allocation is required.
+
+The included wiring schematic is an **older v1.0.1 reference**, not a complete v1.3.1 reset-modification schematic. The German [v1.3.0 manual](docs/RTAL_MiniAmused_v1.3.0_Handbuch.pdf) documents the established v1.3.0 functions and includes a separate v1.3.1 hardware addendum. No GitHub Release asset link is asserted until its existence is confirmed.
+
+## Downloads and documentation
+
+- [Firmware source and build guidance](firmware/README.md) (hardware-modified v1.3.1 candidate).
+- [Detailed German manual (PDF)](docs/RTAL_MiniAmused_v1.3.0_Handbuch.pdf).
+- [127 V2 factory presets and installation](sdcard_content/README.md) (128 available slots; V3 is the firmware write format).
+- [Filter studies: German](docs/technical/RTAL_MiniAmused_Ladder_Filter_Studie_DE.md) · [English](docs/technical/RTAL_MiniAmused_Ladder_Filter_Study_EN.md).
+- [Current project source tree](firmware/RTAL_MINIAMUSED_1_3_1_FINAL/) and [GPL-3.0 license](LICENSE).
 
 ---
 
@@ -30,14 +48,14 @@ https://github.com/user-attachments/assets/6eb38825-cdb3-44cd-aaee-675d9f082f04
 
 ## The instrument at a glance
 
-**MiniAmused is a complete standalone synthesizer, not just a waveform generator or an ESP32 demonstration.** A single ESP32-S3 handles audio synthesis, nonlinear filtering, MIDI, a graphical touchscreen, SD-card presets, stereo effects and a dedicated real-time arpeggiator.
+**MiniAmused is a complete standalone synthesizer, not just a waveform generator or an ESP32 demonstration.** The original single-board design uses one ESP32-S3 for audio synthesis, nonlinear filtering, MIDI, a graphical touchscreen, SD-card presets, stereo effects and a dedicated real-time arpeggiator.
 
 | Sound engine | Performance & control | Hardware & workflow |
 |:--|:--|:--|
 | **MONO / DUAL** — up to two simultaneous notes | **Markov Arpeggiator** + **two-pattern 16-step sequencer** | **4.3-inch** capacitive touchscreen |
 | **Three oscillators per voice** + noise | ARP: swing, ratchet, density, accent, mutation and hold | **Seven** dedicated control pages |
 | **Six waveforms**, tuning and octave ranges | Internal tempo or external MIDI Clock | **DIN MIDI + native USB MIDI** |
-| Nonlinear **4-pole ladder-style filter** | Glide, note priority and trigger modes | **128 microSD V3 presets**, A/B patterns + sound |
+| Nonlinear **4-pole ladder-style filter** | Glide, note priority and trigger modes | **128 preset slots**; 127 included V2 factory patches (000–126), V3 saves with A/B sequences |
 | Separate filter and loudness ADSR | MIDI Learn and CC32 controller banks | SD fault messages and reliable touch controls |
 | **Stereo delay** with five ping-pong modes | Clock-synchronized echoes | **48 kHz / 128-frame** audio blocks |
 
@@ -160,7 +178,7 @@ The arpeggiator runs independently of the graphical refresh. **MIDI Clock (F8) a
 
 *ARP — classic note patterns or probabilistic Markov movement, with live rhythm and performance controls.*
 
-## 05 · NEW in v1.3.1 — dual-pattern 16-step sequencer
+## 05 · Introduced in v1.3.0 — dual-pattern 16-step sequencer
 
 **The sequencer lives under `PERF → SEQ`**, alongside the existing Markov arpeggiator. It provides **Variation A and Variation B**, each with 16 editable steps and its own sequence length (1–16). The patterns share a monophonic output, but are independent of the synthesizer's MONO/DUAL voice setting.
 
@@ -220,9 +238,9 @@ MiniAmused uses the **Guition JC4827W543** with **480 × 272 pixels**, **GT911 c
 
 Touch overlays make parameters legible while leaving the main layout familiar. **Discrete ON/OFF controls have 180 ms touch debounce** to reject unintended double triggers without delaying continuous sliders or incoming MIDI control. The QSPI display pipeline is optimized for responsive operation alongside real-time audio.
 
-## 07 · Presets — 128 sounds, ready to recall
+## 07 · Presets — 128 slots, 127 supplied factory patches
 
-Version 3 presets store the synthesizer patch **and both A/B step patterns**. Older V1/V2 presets remain loadable in v1.3.0 (patterns are initialized). A V3 file cannot be opened in the older v1.2.7 firmware, so back up the card before saving. Presets live on a microSD card in **slots 000–127**. The PRESET page provides **LOAD, SAVE, SAVE AS, INIT and DELETE**. Incoming MIDI **Program Change 0–127** can recall the corresponding preset.
+The **v1.3.x firmware writes V3 presets** containing the synthesizer patch and both A/B step patterns. The **127 included factory presets are V2**, occupying slots 000–126; slot 127 is empty. Older V1/V2 presets remain loadable in v1.3.x (patterns are initialized). A V3 file cannot be opened in the older v1.2.7 firmware, so back up the card before saving. Presets live on a microSD card in **slots 000–127**. The PRESET page provides **LOAD, SAVE, SAVE AS, INIT and DELETE**. Incoming MIDI **Program Change 0–127** can recall the corresponding preset.
 
 **Preset navigation is touch-safe:** a short UP or DOWN tap moves by **exactly one slot**; holding a direction begins automatic scrolling after approximately **500 ms** and accelerates for faster browsing. Simply moving between slots does not load every sound automatically.
 
@@ -278,6 +296,17 @@ Both the delay and the arpeggiator can follow incoming MIDI Clock; the arpeggiat
 | Presets | microSD · 128 slots |
 | Display optimization | QSPI at 32 MHz, partial-buffer rendering |
 
+### v1.3.1 hardware-reset variant (not the same wiring as v1.3.0)
+
+| Item | Required on v1.3.1 source build |
+|:--|:--|
+| Display reset GPIO | **GPIO5**, open-drain output |
+| Physical connection | GPIO5 → 220 Ω → RSTI (R10/C35), **R25 removed** |
+| Reset pulse | 50 ms LOW + 150 ms release |
+| Additional caution | GPIO5 cannot simultaneously serve as v2.0 UART RX |
+| Build target | 16 MB/8 MB PSRAM or 4 MB variants must be configured **according to the actual installed chip**, not copied from another board's test log |
+| Validation status | Final independent compilation/flash for this v1.3.1 source **not documented** |
+
 ### Real-time architecture
 
 Audio processing is organized separately from MIDI, arpeggiation, touch, display and storage. The **audio task** has its own timing budget; GUI rendering and SD access must not interrupt audio generation. At **48 kHz with 128-frame blocks**, the available audio-block interval is approximately **2.67 ms**.
@@ -288,7 +317,7 @@ This compact platform demonstrates how far careful task separation and DSP desig
 
 1. Assemble the **Guition JC4827W543**, external I2S DAC, MIDI input/output and microSD wiring for the MiniAmused hardware configuration.
 2. Install **Arduino IDE 2.x**, the **Arduino-ESP32 3.x** board package and the project dependencies (including **LVGL 8.4.0** and **Arduino_GFX**).
-3. Open the Arduino sketch from the release folder: `RTAL_MINIAMUSED_1_3_0_FINAL/RTAL_MINIAMUSED_1_3_0_FINAL.ino`. Keep the directory and `.ino` filename identical.
+3. Open the Arduino sketch from the release folder: `firmware/RTAL_MINIAMUSED_1_3_1_FINAL/RTAL_MINIAMUSED_1_3_1_FINAL.ino`. Keep the directory and `.ino` filename identical.
 4. Flash the ESP32-S3, connect the audio output and a MIDI keyboard, and wait for the MiniAmused UI.
 5. Start on **OSC**, open **FILTER**, then explore **ARP**, **EFX** and **PRESET**. Add a microSD card before saving or loading sounds.
 
@@ -304,12 +333,10 @@ MiniAmused draws inspiration from the **musical immediacy and subtractive signal
 
 ---
 
-### RTAL MiniAmused · v1.3.1 FINAL
+### RTAL MiniAmused · v1.3.0 FINAL · v1.3.1 hardware-reset candidate
 
 **Three oscillators. A resonant ladder. Two voices. Endless musical directions.**
 
 *RealTimeAudioLab · RTAL Embedded Audio Initiative · RTAL-EAI-011*
 
 [Explore RealTimeAudioLab](https://github.com/RealTimeAudioLab) · [Project repository](https://github.com/RealTimeAudioLab/RTAL-EAI-011-MiniAmused-Synthesizer)
-
-</div>

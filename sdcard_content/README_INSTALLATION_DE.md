@@ -1,6 +1,6 @@
 # RTAL MiniAmused – 127 zusätzliche/Factory-Presets
 
-**Version:** Für RTAL MiniAmused v1.2.7 FINAL und kompatible v1.2.x-Firmware mit dem Preset-V2-Format.
+**Version:** V2-Factory-Bank für RTAL MiniAmused v1.2.7 FINAL; unter v1.3.x weiterhin ladbar. Neue Speichervorgänge unter v1.3.x erzeugen V3.
 
 Dieses Paket enthält **genau 127 spielbare Preset-Dateien**, Slots **000 bis 126**. Slot **127 bleibt frei** für eigene Sounds. Die Firmware unterstützt insgesamt 128 Slots (000–127).
 
@@ -47,7 +47,7 @@ Vorher unbedingt die vorhandenen `.rtal`-Dateien sichern. Nur wenn du ausdrückl
 ## Bedienung und Hinweise
 
 - **PRESET UP/DOWN wählt nur den Slot; das Preset wird erst mit LOAD übernommen.**
-- Beim Speichern im MiniAmused werden die Parameter im gleichen V2-Format erzeugt.
+- Beim Speichern unter der älteren v1.2.7-Firmware wird V2 verwendet; MiniAmused v1.3.x speichert im neuen V3-Format einschließlich der Sequenzer-Daten. Die mitgelieferten Factory-Dateien bleiben im V2-Format.
 - Die ARP-Presets 096–111 schalten den Arpeggiator ein. Dafür MIDI-Noten oder einen Akkord spielen; `HOLD` bleibt aus und die interne Clock ist aktiv (es ist kein MIDI Clock Input nötig).
 - `DUAL` bedeutet maximal zwei unabhängige Oszillator-Stimmen, die den nachfolgenden Filter und die Hüllkurven teilen.
 - Starke Effekte und Resonanzen am Anfang mit **reduzierter Abhörlautstärke** testen.
