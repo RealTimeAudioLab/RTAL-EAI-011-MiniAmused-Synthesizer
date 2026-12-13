@@ -13,7 +13,7 @@
 
 <div align="center">
   <img src="images/MiniAmused_MAIN.PNG" alt="MiniAmused splash and product presentation" width="85%"><br>
-  <img src="images/MiniAmused_CASE.jpg" alt="RTAL MiniAmused in the light-colored enclosure" width="58%">
+  <img src="images/MiniAmused_CASE.jpg" alt="RTAL MiniAmused in the light-colored enclosure" width="85%">
 </div>
 
 *An independent hardware instrument inspired by the immediacy of classic subtractive synthesis — with modern embedded DSP, expressive performance controls and a graphical touch interface.*
