@@ -12,8 +12,8 @@
 **RTAL-EAI-011 · RealTimeAudioLab · v1.3.0 FINAL (hardware-confirmed baseline) · v1.3.1 (hardware-reset source candidate)**
 
 <div align="center">
-  <img src="images/MiniAmused_MAIN.PNG" alt="MiniAmused splash and product presentation" width="85%"><br>
-  <img src="images/MiniAmused_CASE.jpg" alt="RTAL MiniAmused in the light-colored enclosure" width="85%">
+  <img src="images/MiniAmused_MAIN.PNG" alt="MiniAmused splash and product presentation" width="100%"><br>
+  <img src="images/MiniAmused_CASE.jpg" alt="RTAL MiniAmused in the light-colored enclosure" width="100%">
 </div>
 
 *An independent hardware instrument inspired by the immediacy of classic subtractive synthesis — with modern embedded DSP, expressive performance controls and a graphical touch interface.*
